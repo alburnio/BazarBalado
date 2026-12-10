@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14382b">
+<title>Tempah Online</title>
+<style>
+:root{--bg:#f3f5f1;--card:#fff;--ink:#16211c;--mute:#66736c;--line:#dde3dc;--pri:#14382b;--onpri:#fff;--acc:#f0a500;--onacc:#1d1500;--ok:#1b7a4b;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1512;--card:#18211c;--ink:#e9efe9;--mute:#93a39a;--line:#27332c;--pri:#2f8f66;--ok:#4cc38a;--bad:#f07b72}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
+.hero{background:var(--pri);color:var(--onpri);padding:calc(28px + env(safe-area-inset-top,0px)) 18px 26px}
+.hero h1{margin:0;font-size:26px}
+.hero p{margin:6px 0 0;opacity:.9}
+.pick{margin-top:14px;background:rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;font-size:14px}
+main{max-width:560px;margin:auto;padding:14px}
+h2{font-size:17px;margin:20px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.prod{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prod:last-child{border:0}
+.prod .d{color:var(--mute);font-size:13px}
+.prod .p{font-weight:800;color:var(--pri)}
+@media(prefers-color-scheme:dark){.prod .p{color:var(--acc)}}
+.step{display:flex;align-items:center;gap:10px;flex:none}
+.step button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 22px system-ui}
+.step button.pl{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.step span{min-width:24px;text-align:center;font-weight:800}
+.out{color:var(--bad);font-weight:700;font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+label:first-child{margin-top:0}
+input,textarea{width:100%;font:16px system-ui;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.mut{color:var(--mute);font-size:14px}
+ol{margin:8px 0 0;padding-left:20px}
+ol li{margin:4px 0}
+.acc{background:var(--bg);border-radius:10px;padding:12px;margin-top:10px}
+.acc b{font-size:18px;letter-spacing:.5px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:700 14px system-ui;background:var(--pri);color:var(--onpri)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5}
+#send{display:flex;width:100%;max-width:560px;margin:auto;justify-content:space-between;align-items:center;border:0;border-radius:14px;padding:16px 18px;background:#1fa855;color:#fff;font:800 17px system-ui}
+#send:disabled{background:var(--line);color:var(--mute)}
+#qr{display:block;max-width:220px;width:100%;margin:12px auto 0;border-radius:10px}
+.done{text-align:center;padding:30px 10px}
+.done .big{font-size:22px;font-weight:800;margin-bottom:8px}
+.hide{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="hero"><h1 id="kedai"></h1><p id="tag"></p><div class="pick" id="ambil"></div></div>
+<main id="form">
+  <h2 style="margin-top:6px">1. Pilih menu</h2>
+  <div class="card" id="prods"></div>
+
+  <h2>2. Maklumat anda</h2>
+  <div class="card">
+    <label for="nm">Nama</label><input id="nm" autocomplete="name">
+    <label for="tl">No. telefon (pilihan)</label><input id="tl" type="tel" inputmode="tel" autocomplete="tel" placeholder="0123456789">
+    <label for="dt">Tarikh ambil</label><input id="dt" type="date">
+    <label for="nt">Nota (pilihan)</label><textarea id="nt" rows="2" placeholder="cth: kurang pedas"></textarea>
+  </div>
+
+  <h2>3. Cara bayaran</h2>
+  <div class="card">
+    <ol>
+      <li>Tekan butang hijau di bawah untuk hantar pesanan melalui WhatsApp.</li>
+      <li>Buat pembayaran ke akaun di bawah.</li>
+      <li>Hantar gambar bukti bayaran dalam chat yang sama.</li>
+    </ol>
+    <div class="acc" id="acc"></div>
+    <img id="qr" alt="QR pembayaran" class="hide">
+  </div>
+</main>
+
+<main id="thanks" class="hide">
+  <div class="card done">
+    <div class="big">Satu langkah lagi</div>
+    <p class="mut">Jika WhatsApp tidak terbuka sendiri, tekan butang di bawah. Pesanan anda belum disahkan sehingga kami terima mesej dan bukti bayaran.</p>
+    <p><a id="again" class="btn" style="display:inline-block;text-decoration:none;background:#1fa855;padding:14px 20px">Buka WhatsApp</a></p>
+    <p><button class="btn alt" id="newo">Buat pesanan baru</button></p>
+  </div>
+</main>
+
+<div id="bar"><button id="send" disabled><span id="cnt">Pilih menu dahulu</span><span id="tot"></span></button></div>
+<div id="toast"></div>
+
+<script>
+/* ====== TETAPAN KEDAI: ubah bahagian ini sahaja ====== */
+const CONFIG={
+  kedai:'Kedai Bazar Saya',
+  tagline:'Tempah awal, ambil di bazar',
+  wa:'60123456789',               // nombor WhatsApp anda: 60 + nombor tanpa 0 di depan
+  ambil:'Ambil di Bazar Ramadan Taman Mawar, 4.30 ptg – 7.00 mlm',
+  bayar:{bank:'Maybank',akaun:'1234 5678 9012',nama:'Nama Anda',qr:''}, // qr: nama fail gambar, cth 'qr.jpg' (boleh kosong)
+  sheetUrl:'',                    // pilihan: URL Web App Apps Script supaya tempahan masuk ke Sheet
+  produk:[
+    {n:'Nasi Lemak',p:4,d:'Sambal ikan bilis, telur, timun'},
+    {n:'Kuih Seri Muka',p:6,d:'Sekotak 6 keping'},
+    {n:'Karipap',p:1.5,d:'Inti kentang'},
+    {n:'Air Sirap',p:2,d:'',habis:true}
+  ]
+};
+/* ====================================================== */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rm=n=>'RM '+(+n||0).toFixed(2);
+const fmtD=d=>{const[y,m,x]=d.split('-');return x+'/'+m+'/'+y};
+const today=()=>new Date().toLocaleDateString('sv');
+const KEY='order-cust-v1';
+let cart={};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+
+document.title='Tempah · '+CONFIG.kedai;
+$('#kedai').textContent=CONFIG.kedai;$('#tag').textContent=CONFIG.tagline;$('#ambil').textContent=CONFIG.ambil;
+const B=CONFIG.bayar;
+$('#acc').innerHTML=`<div class="mut">${esc(B.bank)} · ${esc(B.nama)}</div><div class="row"><b>${esc(B.akaun)}</b><button class="btn alt" id="cpa">Salin</button></div>`;
+if(B.qr){const q=$('#qr');q.src=B.qr;q.classList.remove('hide')}
+$('#cpa').onclick=()=>navigator.clipboard.writeText(B.akaun.replace(/\s/g,'')).then(()=>toast('No. akaun disalin'),()=>toast('Gagal salin'));
+
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');$('#nm').value=s.n||'';$('#tl').value=s.t||''}catch(e){}
+$('#dt').min=today();$('#dt').value=today();
+
+function render(){
+  $('#prods').innerHTML=CONFIG.produk.map((p,i)=>`<div class="prod"><div><b>${esc(p.n)}</b><div class="d">${esc(p.d||'')}</div><div class="p">${rm(p.p)}</div></div>
+    ${p.habis?'<span class="out">Habis</span>':`<div class="step"><button data-i="${i}" data-d="-1">−</button><span>${cart[i]||0}</span><button class="pl" data-i="${i}" data-d="1">+</button></div>`}</div>`).join('');
+  let c=0,t=0;CONFIG.produk.forEach((p,i)=>{c+=cart[i]||0;t+=(cart[i]||0)*p.p});
+  $('#send').disabled=!c;$('#cnt').textContent=c?c+' item · Hantar via WhatsApp':'Pilih menu dahulu';$('#tot').textContent=c?rm(t):'';
+  return t;
+}
+$('#prods').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;cart[i]=Math.max(0,(cart[i]||0)+ +e.target.dataset.d);if(!cart[i])delete cart[i];render()};
+
+function buildOrder(){
+  const items=CONFIG.produk.map((p,i)=>({n:p.n,q:cart[i]||0,p:p.p})).filter(i=>i.q>0);
+  const total=items.reduce((s,i)=>s+i.q*i.p,0);
+  return{items,total,name:$('#nm').value.trim(),phone:$('#tl').value.trim(),date:$('#dt').value,note:$('#nt').value.trim()};
+}
+$('#send').onclick=()=>{
+  const o=buildOrder();
+  if(!o.items.length)return;
+  if(!o.name)return toast('Sila isi nama anda');
+  if(!o.date)return toast('Sila pilih tarikh ambil');
+  try{localStorage.setItem(KEY,JSON.stringify({n:o.name,t:o.phone}))}catch(e){}
+  const msg=`*Pesanan Baru - ${CONFIG.kedai}*\nNama: ${o.name}\n${o.phone?'Telefon: '+o.phone+'\n':''}Tarikh ambil: ${fmtD(o.date)}\n\n`+
+    o.items.map(i=>`${i.n} x${i.q} = ${rm(i.q*i.p)}`).join('\n')+`\n\n*Jumlah: ${rm(o.total)}*\n${o.note?'Nota: '+o.note+'\n':''}\nSaya akan buat pembayaran dan hantar bukti di sini. Terima kasih!`;
+  const url='https://wa.me/'+CONFIG.wa+'?text='+encodeURIComponent(msg);
+  if(CONFIG.sheetUrl){
+    const rec={id:'w'+Date.now().toString(36),created:Date.now(),date:o.date,no:0,name:o.name,phone:o.phone,items:o.items,total:o.total,method:'Belum bayar',paid:0,status:'Baru',note:('[ONLINE] '+o.note).trim()};
+    try{fetch(CONFIG.sheetUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'upsert',order:rec}),keepalive:true}).catch(()=>{})}catch(e){}
+  }
+  $('#again').href=url;
+  $('#form').classList.add('hide');$('#bar').classList.add('hide');$('#thanks').classList.remove('hide');scrollTo(0,0);
+  window.location.href=url;
+};
+$('#newo').onclick=()=>{cart={};$('#nt').value='';$('#thanks').classList.add('hide');$('#form').classList.remove('hide');$('#bar').classList.remove('hide');render();scrollTo(0,0)};
+render();
+</script>
+</body>
+</html>
